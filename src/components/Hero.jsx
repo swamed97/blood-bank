@@ -1,5 +1,5 @@
 import React from 'react';
-import { Droplet, HeartHandshake, ShieldCheck, Users, Search, ArrowRight, Activity, FileSpreadsheet, Star, Phone } from 'lucide-react';
+import { Droplet, HeartHandshake, ShieldCheck, Users, Search, ArrowRight, Activity, Star, Phone } from 'lucide-react';
 
 export const Hero = ({ setActiveTab, donorCount, bloodGroupCounts, onFilterSelect }) => {
   const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
@@ -102,7 +102,7 @@ export const Hero = ({ setActiveTab, donorCount, bloodGroupCounts, onFilterSelec
                 onClick={() => setActiveTab('admin')}
                 style={{ fontSize: '0.92rem', padding: '0.8rem 1.25rem' }}
               >
-                <FileSpreadsheet style={{ width: '1rem', height: '1rem' }} />
+                <ShieldCheck style={{ width: '1rem', height: '1rem' }} />
                 അഡ്മിൻ പോർട്ടൽ
               </button>
             </div>

@@ -9,7 +9,6 @@ import {
   MessageSquare, 
   Building, 
   RefreshCw, 
-  FileSpreadsheet, 
   Lock, 
   Unlock,
   CheckCircle,
@@ -23,7 +22,7 @@ import {
   HeartHandshake
 } from 'lucide-react';
 
-import { exportToCSV, deleteDonor, updateDonor, resetToSampleDonors, getSheetsConfig } from '../utils/storage';
+import { exportToCSV, deleteDonor, updateDonor, resetToSampleDonors } from '../utils/storage';
 import { 
   deleteDonorFromSupabase, 
   updateDonorInSupabase,
@@ -70,8 +69,6 @@ export const AdminDashboard = ({
   const [selectedUnit, setSelectedUnit] = useState('ALL');
   const [selectedStatus, setSelectedStatus] = useState('ALL'); // 'ALL' | 'AVAILABLE' | 'DONATED'
   const [searchQuery, setSearchQuery] = useState('');
-
-  const sheetsConfig = getSheetsConfig();
 
   const bloodGroups = ['ALL', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
@@ -669,7 +666,7 @@ export const AdminDashboard = ({
             </h3>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1.5rem', maxWidth: '480px', margin: '0 auto 1.5rem' }}>
               {donors.length === 0 
-                ? 'Your database is currently empty. Click "Sync from Google Sheet" above or verify your Google Sheet link in "Google Sheets Setup".'
+                ? 'Your database is currently empty or paused. If your Supabase database was paused, please unpause it in the Supabase dashboard and click "Refresh Database" below.'
                 : 'Try clearing the blood group or unit filter to see all donors.'
               }
             </p>
@@ -681,21 +678,21 @@ export const AdminDashboard = ({
                       if (refreshDonors) {
                         const res = await refreshDonors();
                         if (res && res.success) {
-                          setSyncStatus({ type: 'success', message: `✅ Successfully loaded ${res.donors.length} donors from ${res.source || 'Google Sheet'}!` });
+                          setSyncStatus({ type: 'success', message: `✅ Successfully loaded ${res.donors.length} donors from database!` });
                         } else {
-                          setSyncStatus({ type: 'error', message: res?.error || 'Could not fetch from Google Sheet. Check setup.' });
+                          setSyncStatus({ type: 'error', message: res?.error || 'Could not connect to database. Please check Supabase project status.' });
                         }
                       }
                     }}
                     className="btn btn-primary"
                   >
-                    <RefreshCw style={{ width: '0.9rem', height: '0.9rem' }} /> Sync from Google Sheet
+                    <RefreshCw style={{ width: '0.9rem', height: '0.9rem' }} /> Refresh Database
                   </button>
                   <button 
-                    onClick={() => setIsSheetsModalOpen(true)}
+                    onClick={() => setIsAddModalOpen(true)}
                     className="btn btn-secondary"
                   >
-                    <FileSpreadsheet style={{ width: '0.9rem', height: '0.9rem' }} /> Open Google Sheets Setup
+                    <Plus style={{ width: '0.9rem', height: '0.9rem' }} /> Add Donor
                   </button>
                 </>
               ) : (

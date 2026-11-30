@@ -1,9 +1,7 @@
-import { HARDCODED_SHEETS_CONFIG } from '../config/sheetsConfig';
 import { getDonorEligibility } from './donorEligibility';
 
 // Key for browser localStorage
 const STORAGE_KEY = 'bloodbond_donors_db';
-const CONFIG_KEY = 'bloodbond_sheets_config';
 
 // Empty default array for production use
 const DEFAULT_DONORS = [];
@@ -72,30 +70,6 @@ export const clearAllDonors = () => {
 export const resetToSampleDonors = () => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
   return [];
-};
-
-// Google Sheet webhook configuration (hardcoded central database with optional local fallback)
-export const getSheetsConfig = () => {
-  try {
-    const raw = localStorage.getItem(CONFIG_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        webhookUrl: (parsed.webhookUrl && parsed.webhookUrl.trim()) || HARDCODED_SHEETS_CONFIG.webhookUrl || '',
-        sheetUrl: (parsed.sheetUrl && parsed.sheetUrl.trim()) || HARDCODED_SHEETS_CONFIG.sheetUrl || ''
-      };
-    }
-  } catch (e) {
-    // fallback
-  }
-  return {
-    webhookUrl: HARDCODED_SHEETS_CONFIG.webhookUrl || '',
-    sheetUrl: HARDCODED_SHEETS_CONFIG.sheetUrl || ''
-  };
-};
-
-export const saveSheetsConfig = (config) => {
-  localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
 };
 
 // Export to CSV helper

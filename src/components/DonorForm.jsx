@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { User, Phone, MapPin, Building, Heart, CheckCircle2, AlertCircle, Droplet, Sparkles, Send, Calendar } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { saveDonor } from '../utils/storage';
-import { postToGoogleSheet } from '../utils/googleSheetService';
 import { postDonorToSupabase } from '../utils/supabaseService';
 import { DonorCard } from './DonorCard';
 
@@ -86,9 +85,6 @@ export const DonorForm = ({ onDonorAdded }) => {
 
       // 2. Post to Supabase database (cloud)
       await postDonorToSupabase(saved);
-
-      // 3. Post to Google Sheet Webhook if configured (backup)
-      await postToGoogleSheet(saved);
 
       // 3. Trigger confetti celebration
       try {

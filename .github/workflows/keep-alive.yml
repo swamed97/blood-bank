@@ -1,0 +1,26 @@
+name: Keep Supabase Database Alive
+
+on:
+  schedule:
+    # Runs every 3 days at 04:00 UTC (Supabase pauses after 7 days of inactivity)
+    - cron: '0 4 */3 * *'
+  # Allows triggering manually anytime from the GitHub Actions tab
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase Database
+        run: |
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: sb_publishable_00CERKNWNUbe6y4zocx3Eg_roFE2wlV" \
+            -H "Authorization: Bearer sb_publishable_00CERKNWNUbe6y4zocx3Eg_roFE2wlV" \
+            "https://xtgvibxedyfjsepwqche.supabase.co/rest/v1/donors?select=id&limit=1")
+          
+          echo "Supabase HTTP response status: $HTTP_STATUS"
+          if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 400 ]; then
+            echo "Successfully pinged Supabase database. Project will remain active!"
+          else
+            echo "::warning::Received unexpected status code: $HTTP_STATUS"
+          fi

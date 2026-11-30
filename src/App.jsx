@@ -5,7 +5,6 @@ import { DonorForm } from './components/DonorForm';
 import { AdminDashboard } from './components/AdminDashboard';
 import { Footer } from './components/Footer';
 import { getStoredDonors } from './utils/storage';
-import { fetchDonorsFromGoogleSheet } from './utils/googleSheetService';
 import { fetchDonorsFromSupabase } from './utils/supabaseService';
 import { getDonorEligibility, formatReadableDate } from './utils/donorEligibility';
 import { Droplet, Search, MapPin, Phone, MessageSquare, Building, Filter, RefreshCw } from 'lucide-react';
@@ -22,23 +21,17 @@ export function App() {
   const refreshDonors = async () => {
     setIsSyncing(true);
     try {
-      // 1. Try Supabase cloud database
+      // 1. Fetch from Supabase cloud database
       const sbResult = await fetchDonorsFromSupabase();
       if (sbResult && sbResult.success && Array.isArray(sbResult.donors)) {
         setDonors(sbResult.donors);
         return sbResult;
       }
 
-      // 2. Fallback to Google Sheet if configured
-      const result = await fetchDonorsFromGoogleSheet();
-      if (result && result.success && Array.isArray(result.donors)) {
-        setDonors(result.donors);
-        return result;
-      } else {
-        const local = getStoredDonors();
-        setDonors(local);
-        return result || { success: false, donors: local };
-      }
+      // 2. Fallback to local storage
+      const local = getStoredDonors();
+      setDonors(local);
+      return sbResult || { success: false, donors: local };
     } catch (e) {
       const local = getStoredDonors();
       setDonors(local);
