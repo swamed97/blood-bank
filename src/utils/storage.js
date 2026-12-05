@@ -52,6 +52,18 @@ export const deleteDonor = (id) => {
   return updated;
 };
 
+// Replace local cache with authoritative donor list (e.g. synced from Supabase)
+export const setStoredDonors = (donors) => {
+  try {
+    const list = Array.isArray(donors) ? donors : [];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    return list;
+  } catch (err) {
+    console.error('Failed to store donors:', err);
+    return [];
+  }
+};
+
 // Update donor
 export const updateDonor = (id, updates) => {
   const current = getStoredDonors();

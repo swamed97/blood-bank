@@ -127,7 +127,7 @@ export const postDonorToSupabase = async (donorData) => {
  */
 export const deleteDonorFromSupabase = async (id) => {
   const { url, anonKey } = SUPABASE_CONFIG;
-  if (!url || !anonKey) return { success: false };
+  if (!url || !anonKey) return { success: false, error: 'Database not configured' };
 
   try {
     const cleanUrl = url.replace(/\/+$/, '');
@@ -135,11 +135,30 @@ export const deleteDonorFromSupabase = async (id) => {
       method: 'DELETE',
       headers: {
         'apikey': anonKey,
-        'Authorization': `Bearer ${anonKey}`
+        'Authorization': `Bearer ${anonKey}`,
+        'Prefer': 'return=representation'
       }
     });
 
-    return { success: res.ok };
+    if (!res.ok) {
+      const errText = await res.text();
+      return { success: false, error: errText || `Delete failed (${res.status})` };
+    }
+
+    const bodyText = await res.text();
+    let deletedCount = null;
+    if (bodyText) {
+      try {
+        const deletedRows = JSON.parse(bodyText);
+        if (Array.isArray(deletedRows)) {
+          deletedCount = deletedRows.length;
+        }
+      } catch {
+        deletedCount = null;
+      }
+    }
+
+    return { success: true, deletedCount };
   } catch (err) {
     return { success: false, error: err.message };
   }

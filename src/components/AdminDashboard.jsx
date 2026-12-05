@@ -205,10 +205,43 @@ export const AdminDashboard = ({
 
   // Delete Handler
   const handleDelete = async (id, name) => {
-    if (window.confirm(`Are you sure you want to delete donor record for ${name}?`)) {
-      await deleteDonorFromSupabase(id);
-      const updated = deleteDonor(id);
-      setDonors(updated);
+    if (!window.confirm(`Are you sure you want to delete donor record for ${name}?`)) {
+      return;
+    }
+
+    try {
+      const res = await deleteDonorFromSupabase(id);
+      if (!res.success) {
+        setSyncStatus({
+          type: 'error',
+          message: res.error || 'Failed to delete donor record from database.'
+        });
+        return;
+      }
+
+      if (res.deletedCount === 0 && refreshDonors) {
+        const refreshed = await refreshDonors();
+        const stillExists = refreshed?.success && refreshed.donors?.some(d => d.id === id);
+        if (stillExists) {
+          setSyncStatus({
+            type: 'error',
+            message: 'Database permission denied: Supabase DELETE policy is missing. Please enable DELETE access on the donors table in Supabase.'
+          });
+          return;
+        }
+      }
+
+      deleteDonor(id);
+      setDonors(prev => prev.filter(d => d.id !== id));
+
+      if (res.deletedCount !== 0 && refreshDonors) {
+        refreshDonors().catch(() => {});
+      }
+    } catch (err) {
+      setSyncStatus({
+        type: 'error',
+        message: err.message || 'Error deleting donor record.'
+      });
     }
   };
 

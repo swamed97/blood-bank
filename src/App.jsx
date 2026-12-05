@@ -4,7 +4,7 @@ import { Hero } from './components/Hero';
 import { DonorForm } from './components/DonorForm';
 import { AdminDashboard } from './components/AdminDashboard';
 import { Footer } from './components/Footer';
-import { getStoredDonors } from './utils/storage';
+import { getStoredDonors, setStoredDonors } from './utils/storage';
 import { fetchDonorsFromSupabase } from './utils/supabaseService';
 import { getDonorEligibility, formatReadableDate } from './utils/donorEligibility';
 import { Droplet, Search, MapPin, Phone, MessageSquare, Building, Filter, RefreshCw } from 'lucide-react';
@@ -24,6 +24,7 @@ export function App() {
       // 1. Fetch from Supabase cloud database
       const sbResult = await fetchDonorsFromSupabase();
       if (sbResult && sbResult.success && Array.isArray(sbResult.donors)) {
+        setStoredDonors(sbResult.donors);
         setDonors(sbResult.donors);
         return sbResult;
       }
